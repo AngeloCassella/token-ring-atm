@@ -6,6 +6,14 @@ Quattro processi Java simulano sportelli bancari che operano su un unico conto.
 Il saldo viaggia nel token lungo l’anello **ATM1 → ATM2 → ATM3 → ATM4 → ATM1**.
 Solo ATM1 crea il token, una volta per esecuzione.
 
+## Video dimostrativo
+
+[Scarica la registrazione completa in MP4](https://github.com/AngeloCassella/token-ring-atm/raw/refs/heads/main/Demo_Token_Ring.mp4) · 1 min 43 s · senza audio
+
+Dal minuto 01:24 si possono seguire le tre transazioni nei quattro terminali. Al minuto 01:35 il token torna ad ATM1 con 400 euro.
+
+Il messaggio di uso iniziale appare perché il sorgente viene avviato senza identificativo. I quattro comandi successivi usano la classe già compilata. Per riprodurre la prova da un nuovo download, compilare prima con il comando indicato sotto.
+
 ## Esecuzione
 
 Occorre un JDK 17 o successivo con `java` e `javac` disponibili nel terminale.
