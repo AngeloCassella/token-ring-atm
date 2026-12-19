@@ -1,32 +1,38 @@
-# Token Ring con quattro ATM
+# Mutua esclusione con Token Ring
 
-Serve un JDK (provato con JDK 25). Tutte le librerie sono incluse in Java.
-Ferma eventuali ATM della versione precedente, che usa le stesse porte.
+Progetto 1 · Intelligenza Artificiale Distribuita · Angelo Cassella
 
-Apri quattro finestre di Terminale con ⌘N e affiancale. In ciascuna digita
-`cd ` con uno spazio, trascina la cartella «03 - progetto manuale» dal Finder
-e premi Invio. Nel primo terminale compila una volta con `javac ATM.java`.
+Quattro processi Java simulano sportelli bancari che operano su un unico conto.
+Il saldo viaggia nel token lungo l’anello **ATM1 → ATM2 → ATM3 → ATM4 → ATM1**.
+Solo ATM1 crea il token, una volta per esecuzione.
+
+## Esecuzione
+
+Occorre un JDK 17 o successivo con `java` e `javac` disponibili nel terminale.
+Il progetto usa solo la libreria standard. Lasciare libere le porte TCP da 55101 a 55104 su localhost.
+
+Aprire quattro terminali nella cartella che contiene `ATM.java`. Compilare una volta nel primo terminale.
+
+```sh
+javac ATM.java
+```
+
+Eseguire i comandi in ordine, ciascuno nel terminale indicato. I primi nodi attendono l’avvio dei successori.
 
 | Terminale | Comando | Operazione | Saldo atteso |
-|---|---|---|---|
-| 1 | `java ATM 1` | Crea il token e lo inoltra | 1000 € |
+|---|---|---|---:|
+| 1 | `java ATM 1` | Creazione del token | 1.000 € |
 | 2 | `java ATM 2 -200` | Prelievo | 800 € |
 | 3 | `java ATM 3 +100` | Deposito | 900 € |
 | 4 | `java ATM 4 -500` | Prelievo | 400 € |
 
-Avvia i comandi in ordine. È normale che i primi nodi attendano.
-Ogni processo ascolta su localhost alla porta 55100 più il proprio ID.
-Il saldo viaggia nel token TCP. Solo chi lo riceve può eseguire il movimento
-indicato all'avvio. Senza movimento il nodo inoltra subito il token.
-La pausa prima della lettura rende visibile il passaggio tra terminali.
+Il primo parametro identifica lo sportello. Il secondo indica un solo movimento facoltativo, con segno e fino a due decimali. Un prelievo oltre il saldo viene rifiutato.
 
-Nel video mostra gli orari di inizio e fine delle transazioni e il ritorno
-di 400.00 EUR ad ATM1. Lascia passare un altro giro per mostrare che il saldo
-resta invariato. Ferma i processi con Ctrl+C. La chiusura di un canale può
-interrompere gli altri nodi. Per ripetere la prova riavvia tutti e quattro.
+## Verifica della mutua esclusione
 
-Ogni transazione dura circa tre secondi per simulare l’elaborazione bancaria.
-Confronta gli orari di inizio e fine nei quattro terminali. Il possesso
-esclusivo del token garantisce la mutua esclusione anche senza le pause.
-Ogni nodo accetta un solo movimento facoltativo, espresso in euro con
-segno e al massimo due decimali. Un prelievo oltre il saldo viene rifiutato.
+Come nell’algoritmo della lezione 27, ogni nodo invia il token solo al successore.
+Il messaggio TCP contiene il saldo in formato decimale. Solo chi possiede il token può eseguire una transazione. La pausa di tre secondi simula l’elaborazione, mentre quella di un secondo precede la lettura del messaggio. Nessuna pausa è necessaria per garantire la mutua esclusione.
+
+Confrontare gli orari nei log. La fine di ogni transazione precede l’inizio della successiva. ATM1 riceve 400 euro al termine del primo giro. Nei giri successivi ogni ATM inoltra il token senza ripetere il movimento.
+
+Per terminare premere Ctrl+C nei terminali attivi. La simulazione presuppone connessioni integre. Se un nodo si arresta, chiudere gli altri e riavviare tutti e quattro.
